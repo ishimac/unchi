@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <!-- スマホでアプリのように表示するための設定 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>うんちぽちぽち</title>
+    <!-- アプリ化するためのマニフェストファイルを読み込み -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#8b4513">
+    <style>
+        body {
+            font-family: sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            height: 100vh;
+            margin: 0;
+            background-color: #fdf5e6;
+            user-select: none;
+            touch-action: manipulation;
+            overflow: hidden;
+            position: relative;
+        }
+        h1 {
+            position: absolute;
+            top: 20px;
+            color: #8b4513;
+            font-size: 24px;
+            z-index: 10;
+        }
+        #poop-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; /* 絵文字の上からでもボタンを押せるようにする */
+        }
+        .poop {
+            position: absolute;
+            animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes pop {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        #draw-btn {
+            padding: 20px 60px;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            background-color: #8b4513;
+            border: none;
+            border-radius: 30px;
+            box-shadow: 0 8px 15px rgba(139, 69, 19, 0.4);
+            cursor: pointer;
+            margin-bottom: 60px;
+            z-index: 10;
+            transition: transform 0.1s;
+        }
+        #draw-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 10px rgba(139, 69, 19, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <h1>うんちぽちぽち</h1>
+    
+    <!-- ここにうんちが追加されていきます -->
+    <div id="poop-container"></div>
+
+    <button id="draw-btn">押す！</button>
+
+    <script>
+        const container = document.getElementById('poop-container');
+        const btn = document.getElementById('draw-btn');
+
+        btn.addEventListener('click', () => {
+            const poop = document.createElement('div');
+            poop.innerText = '💩';
+            poop.classList.add('poop');
+            
+            // 画面内のランダムな位置に配置 (ボタンやタイトルの領域を少し避ける)
+            const x = Math.random() * (window.innerWidth - 60);
+            const y = Math.random() * (window.innerHeight - 180) + 50; 
+            
+            // ランダムなサイズと角度で動きをつける
+            const size = Math.random() * 50 + 30; // 30px ~ 80px
+            const rotation = Math.random() * 60 - 30; // -30度 ~ 30度
+            
+            poop.style.left = `${x}px`;
+            poop.style.top = `${y}px`;
+            poop.style.fontSize = `${size}px`;
+            
+            // 初期状態のtransformに回転も加える
+            poop.style.transform = `scale(0) rotate(${rotation}deg)`;
+            
+            container.appendChild(poop);
+            
+            // アニメーション完了後に回転状態を維持する
+            setTimeout(() => {
+                poop.style.transform = `scale(1) rotate(${rotation}deg)`;
+            }, 300);
+            
+            // 画面が埋まりすぎないよう、50個を超えたら古いものから消す
+            if (container.children.length > 50) {
+                container.removeChild(container.firstChild);
+            }
+        });
+
+        // Service Workerの登録 (スマホのインストール条件を満たすため)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('ServiceWorker registered!'))
+                    .catch(err => console.log('ServiceWorker failed', err));
+            });
+        }
+    </script>
+</body>
+</html>
